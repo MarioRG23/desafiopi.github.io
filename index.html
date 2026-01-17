@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reto π - Edición Élite</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Inter:wght@300;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --fondo: #020617;
+            --tarjeta: rgba(15, 23, 42, 0.75);
+            --azul: #3b82f6;
+            --verde: #10b981;
+            --rojo: #ef4444;
+            --texto: #f8fafc;
+            --borde: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 30%, #1e3a8a 0%, transparent 25%),
+                        radial-gradient(circle at 70% 70%, #1e40af 0%, transparent 25%);
+            animation: rotateBackground 25s linear infinite;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.5;
+        }
+
+        @keyframes rotateBackground {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .main-container {
+            background: var(--tarjeta);
+            backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid var(--borde);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        #input-oculto {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h1 { font-weight: 800; font-size: 3rem; margin: 0; letter-spacing: -2px; line-height: 1; }
+        h1 b { color: var(--azul); }
+
+        .campo-texto {
+            width: 100%; 
+            padding: 16px; 
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--borde); 
+            border-radius: 16px; 
+            color: white;
+            margin: 20px auto;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            display: block;
+        }
+
+        .btn {
+            background: var(--azul); 
+            color: white; 
+            border: none; 
+            padding: 18px;
+            width: 100%; 
+            border-radius: 16px; 
+            font-weight: 700; 
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        #pi-display {
+            font-family: 'Fira Code', monospace; 
+            font-size: 2.2rem; 
+            color: var(--verde);
+            word-break: break-all; 
+            height: 180px; 
+            overflow-y: auto;
+            text-align: left; 
+            margin: 20px 0; 
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--borde);
+        }
+
+        /* --- DASHBOARD GRANDE --- */
+        #capa-admin {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.98);
+            display: none; justify-content: center; align-items: center; z-index: 200; padding: 20px;
+        }
+
+        .admin-content {
+            width: 95%; 
+            max-width: 800px; /* Dashboard más ancho */
+            background: #0f172a; 
+            padding: 40px;
+            border-radius: 24px; 
+            border: 1px solid var(--borde); 
+            max-height: 90vh; 
+            overflow-y: auto;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin: 30px 0; }
+        .stat-card { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; text-align: center; border: 1px solid var(--borde); }
+        .stat-card div { font-size: 2rem; font-weight: 800; margin-top: 5px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; color: white; }
+        th { text-align: left; color: var(--azul); border-bottom: 2px solid var(--borde); padding: 12px; font-size: 0.8rem; text-transform: uppercase; }
+        td { padding: 15px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        .btn-borrar { background: var(--rojo); color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .oculto { display: none !important; }
+        .btn-gear { position: fixed; bottom: 20px; right: 20px; opacity: 0.3; cursor: pointer; font-size: 24px; z-index: 100; }
+    </style>
+</head>
+<body>
+
+    <input type="tel" id="input-oculto" inputmode="numeric">
+
+    <div class="main-container">
+        <div id="inicio">
+            <h1>Reto <b>π</b></h1>
+            <p style="color:var(--azul); opacity:0.8; margin-top: 10px;">¿Cuántos decimales sabes?</p>
+            <input type="text" id="nombre-input" class="campo-texto" placeholder="Escribe tu Nombre">
+            <button class="btn" onclick="iniciar()">¡Comenzar Reto!</button>
+        </div>
+
+        <div id="juego" class="oculto">
+            <div id="reloj" style="font-family:'Fira Code'; color:var(--rojo); font-size:1.5rem; font-weight:bold;">02:00</div>
+            <div id="pi-display" onclick="enfocarInput()">
+                <span style="opacity:0.2">3.</span><span id="pi-text"></span>
+            </div>
+            <p>Dígitos: <span id="contador-pts" style="color:var(--verde); font-weight:bold; font-size:1.2rem;">0</span></p>
+        </div>
+
+        <div id="final" class="oculto">
+            <h2 style="margin:0; font-weight:300;">Resultado:</h2>
+            <div id="puntos-final" style="font-size:5rem; font-weight:800; color:var(--azul);">0</div>
+            <div id="ranking-list" style="margin-top:10px; background: rgba(0,0,0,0.2); border-radius: 16px; padding: 10px;"></div>
+        </div>
+    </div>
+
+    <div class="btn-gear" onclick="mostrarAdmin()">⚙️</div>
+
+    <div id="capa-admin">
+        <div id="admin-login" class="admin-content" style="max-width: 450px;">
+            <h2 style="text-align:center; margin-top: 0;">Seguridad</h2>
+            <input type="password" id="pass-admin" class="campo-texto" placeholder="Clave">
+            <button class="btn" onclick="entrarAdmin()">Acceder al Dashboard</button>
+            <p onclick="ocultarAdmin()" style="text-align:center; margin-top:20px; cursor:pointer; opacity:0.5;">Cancelar</p>
+        </div>
+
+        <div id="admin-dashboard" class="admin-content oculto">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 style="color:var(--azul); margin:0;">Panel de Control</h2>
+                <button onclick="ocultarAdmin()" style="background:none; border:none; color:white; font-size:2rem; cursor:pointer;">×</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><small>PARTICIPANTES</small><div id="stat-total">0</div></div>
+                <div class="stat-card"><small>RÉCORD</small><div id="stat-max" style="color:var(--verde)">0</div></div>
+                <div class="stat-card"><small>PUNTUACIÓN MEDIA</small><div id="stat-avg" style="color:var(--azul)">0</div></div>
+            </div>
+            <div style="max-height:400px; overflow-y:auto; background: rgba(0,0,0,0.2); border-radius: 15px;">
+                <table>
+                    <thead><tr><th>Alumno</th><th>Puntos</th><th style="text-align:right;">Gestión</th></tr></thead>
+                    <tbody id="tabla-admin-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const URL_SB = "https://bseouefuhqtwzstrbgjn.supabase.co";
+    const KEY_SB = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzZW91ZWZ1aHF0d3pzdHJiZ2puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg1ODYyNzMsImV4cCI6MjA4NDE2MjI3M30.olV5bmf65xkKyHlkW_i3uD6amBRgM2v6igbSsWhEBac";
+    const sb = supabase.createClient(URL_SB, KEY_SB);
+    const PI_VAL = "141592653589793238462643383279502884197169399375105820974944592307816406286208";
+    
+    let p = 0;
+    let crono;
+    let juegoActivo = false;
+    const inputOculto = document.getElementById('input-oculto');
+
+    function enfocarInput() { if(juegoActivo) inputOculto.focus(); }
+
+    function iniciar() {
+        const nombre = document.getElementById('nombre-input').value.trim();
+        if(!nombre) return alert("Escribe tu nombre");
+
+        p = 0;
+        juegoActivo = true;
+        document.getElementById('pi-text').innerHTML = "";
+        document.getElementById('contador-pts').innerText = "0";
+        document.getElementById('inicio').classList.add('oculto');
+        document.getElementById('juego').classList.remove('oculto');
+        
+        enfocarInput();
+
+        let s = 120; // 2 MINUTOS
+        crono = setInterval(() => {
+            s--;
+            if(s <= 0) finalizar();
+            document.getElementById('reloj').innerText = `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+        }, 1000);
+
+        inputOculto.value = "";
+        inputOculto.oninput = (e) => {
+            const val = e.target.value.slice(-1);
+            if(val && !isNaN(val)) {
+                verificar(val);
+            }
+            e.target.value = ""; 
+        };
+    }
+
+    function verificar(char) {
+        if(!juegoActivo) return;
+        if(char === PI_VAL[p]) {
+            const span = document.createElement('span'); 
+            span.innerText = char;
+            document.getElementById('pi-text').appendChild(span);
+            p++;
+            document.getElementById('contador-pts').innerText = p;
+            document.getElementById('pi-display').scrollTop = document.getElementById('pi-display').scrollHeight;
+        } else {
+            finalizar();
+        }
+    }
+
+    async function finalizar() {
+        if(!juegoActivo) return;
+        juegoActivo = false;
+        clearInterval(crono);
+        inputOculto.blur();
+
+        const nombre = document.getElementById('nombre-input').value.trim();
+        document.getElementById('juego').classList.add('oculto');
+        document.getElementById('final').classList.remove('oculto');
+        document.getElementById('puntos-final').innerText = p;
+
+        await sb.from('puntuaciones').insert([{ nombre: nombre, puntos: p }]);
+        
+        const { data } = await sb.from('puntuaciones').select('*').order('puntos', {ascending: false}).limit(5);
+        document.getElementById('ranking-list').innerHTML = data.map((r, i) => `
+            <div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);">
+                <span style="color:var(--azul); font-weight:bold;">#${i+1}</span>
+                <span style="flex-grow:1; text-align:left; padding-left:15px;">${r.nombre}</span>
+                <span style="color:var(--verde); font-weight:bold;">${r.puntos}</span>
+            </div>
+        `).join('');
+    }
+
+    function mostrarAdmin() { document.getElementById('capa-admin').style.display = 'flex'; }
+    function ocultarAdmin() { document.getElementById('capa-admin').style.display = 'none'; }
+    function entrarAdmin() {
+        if(document.getElementById('pass-admin').value === "MDI") {
+            document.getElementById('admin-login').classList.add('oculto');
+            document.getElementById('admin-dashboard').classList.remove('oculto');
+            actualizarDashboard();
+        } else { alert("Incorrecto"); }
+    }
+    async function actualizarDashboard() {
+        const { data } = await sb.from('puntuaciones').select('*').order('created_at', {ascending: false});
+        const total = data.length, pts = data.map(i => i.puntos);
+        document.getElementById('stat-total').innerText = total;
+        document.getElementById('stat-max').innerText = total > 0 ? Math.max(...pts) : 0;
+        document.getElementById('stat-avg').innerText = total > 0 ? (pts.reduce((a,b)=>a+b,0)/total).toFixed(1) : 0;
+        document.getElementById('tabla-admin-body').innerHTML = data.map(r => `
+            <tr>
+                <td>${r.nombre}</td>
+                <td style="color:var(--verde); font-weight:bold;">${r.puntos}</td>
+                <td style="text-align:right;"><button class="btn-borrar" onclick="borrar(${r.id})">Borrar</button></td>
+            </tr>
+        `).join('');
+    }
+    async function borrar(id) {
+        if(confirm("¿Borrar este registro?")) { await sb.from('puntuaciones').delete().eq('id', id); actualizarDashboard(); }
+    }
+</script>
+</body>
+</html>
